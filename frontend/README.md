@@ -18,7 +18,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. By default, API requests target `http://localhost:8001`. See the [backend guide](https://github.com/Operon-Operation-Platform/backend/blob/feat/core-backend-implementation/README.md) to start the API.
+Open `http://localhost:3001`. By default, API requests target `http://localhost:8001`. See the [backend guide](https://github.com/Operon-Operation-Platform/backend/blob/feat/core-backend-implementation/README.md) to start the API.
 
 ## Configuration
 
