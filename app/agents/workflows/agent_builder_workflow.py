@@ -189,6 +189,11 @@ async def resume_workflow_step(
             raise ValueError(f"Session with thread_id {thread_id} not found.")
 
         current_step = session.current_step
+        if session.status != "paused_for_input":
+            raise ValueError(f"This session is not waiting for input (status: {session.status}).")
+        if current_step not in {"integrations", "data_sources"}:
+            raise ValueError(f"This session cannot resume from step '{current_step}'.")
+
         plan = list(session.plan_steps or create_initial_plan_steps())
         spec = dict(session.agent_draft_spec or {})
         pending_interruption = None
@@ -196,6 +201,8 @@ async def resume_workflow_step(
 
         if current_step == "integrations":
             # User submitted integration settings / credentials
+            if submitted_data:
+                spec["integration_choices"] = submitted_data
             for s in plan:
                 if s["id"] == "integrations":
                     s["status"] = "completed"
@@ -213,7 +220,8 @@ async def resume_workflow_step(
             }
 
         elif current_step == "data_sources":
-            # User configured data sources
+            # Preserve the user's choices so the session can be restored later.
+            spec["data_sources"] = submitted_data
             for s in plan:
                 if s["id"] == "data_sources":
                     s["status"] = "completed"
